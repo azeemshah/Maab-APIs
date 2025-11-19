@@ -1,8 +1,4 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-} from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
 import { MulterError } from 'multer';
 
 @Catch(MulterError)
@@ -11,6 +7,10 @@ export class MulterAvatarExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse();
 
+    console.log(
+      'MulterAvatarExceptionFilter caught an exception:',
+      exception.code,
+    );
     if (exception.code === 'LIMIT_FILE_SIZE') {
       response.status(400).json({
         message: 'The given data was invalid.',

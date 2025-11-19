@@ -45,8 +45,8 @@ export class User {
   @Prop({ default: true })
   is_active: boolean;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: Organization.name }] })
-  organizations: Types.ObjectId[];
+  @Prop({ type: Types.ObjectId, ref: Organization.name })
+  organization: Types.ObjectId;
 
   @Prop({ type: String, default: null })
   avatar?: string | null;

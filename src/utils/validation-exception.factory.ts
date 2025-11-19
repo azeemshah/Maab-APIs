@@ -1,16 +1,17 @@
 import { BadRequestException, ValidationError } from '@nestjs/common';
 import { getFieldLabel } from 'src/decorators/label.decorator';
+import { I18nContext } from 'nestjs-i18n';
 
 export function validationExceptionFactory(errors: ValidationError[]) {
+  const i18n = I18nContext.current();
   const formattedErrors: Record<string, string[]> = {};
 
   errors.forEach((error) => {
     const label = getFieldLabel(error.target, error.property) || error.property;
 
     if (error.constraints) {
-      // Replace property name in each message with label
       formattedErrors[error.property] = Object.values(error.constraints).map(
-        (msg) => msg.replace(error.property, label),
+        (msg) => i18n?.t(msg) || '',
       );
     }
   });

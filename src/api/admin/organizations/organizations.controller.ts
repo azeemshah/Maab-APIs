@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { OrganizationsService } from './organizations.service';
 import { UserType } from 'src/enum';
 import { CreateOrganizationDto } from 'src/dto/create-organization.dto';
@@ -14,6 +23,15 @@ import { UserTypes } from 'src/api/auth/decorators/user_types.decorator';
 export class OrganizationsController {
   constructor(private orgService: OrganizationsService) {}
 
+  @Get()
+  async list(
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+    @Query('search') search?: string,
+  ) {
+    return this.orgService.list(Number(page), Number(limit), search);
+  }
+
   @Post()
   async create(@Body() dto: CreateOrganizationDto): Promise<Organization> {
     return this.orgService.create(dto);
@@ -24,24 +42,12 @@ export class OrganizationsController {
     @Param('id') id: string,
     @Body() updateOrgDto: UpdateOrganizationDto,
   ) {
-    const organization = await this.orgService.update(
-      id,
-      updateOrgDto,
-    );
+    const organization = await this.orgService.update(id, updateOrgDto);
     return { message: 'Organization updated successfully', data: organization };
   }
 
   @Get(':id')
   async getOne(@Param('id') id: string) {
     return this.orgService.findById(id);
-  }
-
-  @Get()
-  async list(
-    @Query('page') page = '1',
-    @Query('limit') limit = '10',
-    @Query('search') search?: string,
-  ) {
-    return this.orgService.list(Number(page), Number(limit), search);
   }
 }

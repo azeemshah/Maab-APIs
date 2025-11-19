@@ -1,0 +1,5 @@
+{
+  "failed": "Validation failed",
+  "isNotEmpty": "Password is required",
+  "isEmail": "Email must be a valid email"
+}

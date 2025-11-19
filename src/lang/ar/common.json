@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "auth": {
+      "invalid_credentials": "بيانات الاعتماد غير صالحة",
+      "account_inactive": "الحساب غير نشط",
+      "your_account_is_inactive": "حسابك غير نشط.",
+      "password_reset_link_sent": "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
+      "reset_link_created": "إذا كان البريد الإلكتروني موجودًا، فقد تم إنشاء رابط إعادة التعيين.",
+      "user_not_found": "المستخدم غير موجود.",
+      "current_password_incorrect": "كلمة المرور الحالية غير صحيحة.",
+      "password_changed_successfully": "تم تغيير كلمة المرور بنجاح."
+    }
+  }
+}

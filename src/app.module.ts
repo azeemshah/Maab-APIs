@@ -7,19 +7,40 @@ import { AdminModule } from './api/admin/admin.module';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { getSmtpConfig } from './config/smtp';
 import { ScheduleModule } from '@nestjs/schedule';
+import {
+  I18nModule,
+  QueryResolver,
+  HeaderResolver,
+  AcceptLanguageResolver,
+} from 'nestjs-i18n';
+import { join } from 'path';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ 
-      envFilePath: '.env', 
-      isGlobal: true 
+    I18nModule.forRoot({
+      fallbackLanguage: 'en',
+      loaderOptions: {
+        path: join(__dirname, '/lang/'),
+        watch: true,
+      },
+      resolvers: [
+        { use: QueryResolver, options: ['lang', 'locale'] },
+        new HeaderResolver(['x-lang']),
+        AcceptLanguageResolver,
+      ],
     }),
-    MongooseModule.forRoot(process.env.DATABASE_URL || 'mongodb://localhost:27017/Maab'),
+    ConfigModule.forRoot({
+      envFilePath: '.env',
+      isGlobal: true,
+    }),
+    MongooseModule.forRoot(
+      process.env.DATABASE_URL || 'mongodb://localhost:27017/Maab',
+    ),
     MailerModule.forRoot(getSmtpConfig()),
     ScheduleModule.forRoot(),
     UsersModule,
     AuthModule,
-    AdminModule
+    AdminModule,
   ],
 })
 export class AppModule {}
