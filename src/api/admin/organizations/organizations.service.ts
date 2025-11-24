@@ -109,23 +109,90 @@ export class OrganizationsService {
     return org;
   }
 
-  async list(page = 1, limit = 10, search?: string) {
-    const query: any = {};
+  async list(page: number = 1, limit: number = 10, search?: string) {
+    const skip = (page - 1) * limit;
+
+    const matchStage: any = {};
 
     if (search) {
-      query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { detail: { $regex: search, $options: 'i' } },
-        { address: { $regex: search, $options: 'i' } },
+      const regex = new RegExp(search, 'i');
+
+      matchStage.$or = [
+        { name: regex },
+        { detail: regex },
+        { address: regex },
+        { 'orgUser.first_name': regex },
+        { 'orgUser.last_name': regex },
       ];
     }
 
-    const skip = (page - 1) * limit;
+    const pipeline = [
+      {
+        $lookup: {
+          from: 'users',
+          let: { orgId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ['$organization', '$$orgId'] },
+                    { $eq: ['$user_type', UserType.ORGANIZATION] },
+                  ],
+                },
+              },
+            },
+            {
+              // Include user id also
+              $project: {
+                _id: 1,
+                first_name: 1,
+                last_name: 1,
+                email: 1,
+              },
+            },
+          ],
+          as: 'orgUser',
+        },
+      },
 
-    const [items, total] = await Promise.all([
-      this.orgModel.find(query).skip(skip).limit(limit).sort({ createdAt: -1 }),
-      this.orgModel.countDocuments(query),
-    ]);
+      { $unwind: { path: '$orgUser', preserveNullAndEmptyArrays: true } },
+
+      ...(search ? [{ $match: matchStage }] : []),
+
+      { $sort: { createdAt: -1 } },
+      { $skip: skip },
+      { $limit: limit },
+    ];
+
+    const countPipeline = [
+      {
+        $lookup: {
+          from: 'users',
+          let: { orgId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ['$organization', '$$orgId'] },
+                    { $eq: ['$user_type', 'organization'] },
+                  ],
+                },
+              },
+            },
+          ],
+          as: 'orgUser',
+        },
+      },
+      { $unwind: { path: '$orgUser', preserveNullAndEmptyArrays: true } },
+      ...(search ? [{ $match: matchStage }] : []),
+      { $count: 'total' },
+    ];
+
+    const items = await this.orgModel.aggregate(pipeline as any);
+    const countResult = await this.orgModel.aggregate(countPipeline as any);
+    const total = countResult[0]?.total || 0;
 
     return {
       items,
